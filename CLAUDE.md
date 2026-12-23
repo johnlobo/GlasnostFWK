@@ -13,7 +13,7 @@ bin/glasnost install-toolchain   # builds pinned CPCtelera into .toolchain/ (git
 make generate                    # deterministic generated files (video, resources128, ecs profiles, scenario .inc)
 make check                       # fast loop: full host unittest suite + builds only CHECK_EXAMPLES (default: platformer)
 make check CHECK_EXAMPLES="spritemask ecsrender"
-make test                        # closing gate: host tests + 15 examples + 10 internal validations + common test DSK (run once, at commit time)
+make test                        # closing gate: host tests + all examples + all internal validations + common test DSK (run once, at commit time)
 make manual                      # regenerate docs/manual.pdf from docs/manual.html (needs .venv-docs, see tools/dev/requirements-manual.txt)
 make release VERSION=x.y.z       # dist/ ZIP + SHA256SUMS
 
@@ -26,7 +26,7 @@ cd examples/minimal && make | make run | make clean              # standalone ex
 
 `make generate` runs with `--check` for the ECS profile generators, so a stale generated file fails the build rather than being silently rewritten. After changing a manifest, rerun `make generate` and commit the regenerated `generated/ecs_profile.inc` and `scenario.inc` under examples or framework/validations.
 
-Public examples live in `examples/`; internal checks, benchmarks and the experimental profile live in `framework/validations/`. `tools/build/program_catalog.py` discovers both from their `glasnost.manifest.json` manifests and supplies Makefile, CI, shared DSK and release lists. `make examples` builds public examples; `make validations` builds internal programs; `make test` builds both and the shared DSK. `board` is now `text`; `vertical` and its smoke were removed.
+Public examples live in `examples/`; internal checks, benchmarks and the experimental profile live in `framework/validations/`. `tools/build/program_catalog.py` discovers both from their `glasnost.manifest.json` manifests and supplies Makefile, CI, shared DSK and release lists. `make examples` builds public examples; `make validations` builds internal programs; `make test` builds both and the shared DSK.
 
 ## Architecture
 
@@ -44,7 +44,7 @@ Public examples live in `examples/`; internal checks, benchmarks and the experim
 
 **Tooling layout.** `tools/` is split by purpose: `tools/glasnost/` is the CLI (`bin/glasnost` wraps `glasnost.py`; i18n in `glasnost_i18n.py`; `glasnost_project.py` / `glasnost_update.py` manage user projects under `projects/`; `emulator_setup.py`, `run_example.py`), `tools/build/` generates and builds (`build_examples.py`, `gen_*.py`, `import_assets.py`, `project_config.py`, the `*_model.py` oracles, `img2cpc/`), `tools/dev/` is for maintainers (manual, release, measurements, mutation). Scripts find the repo root with `parents[2]` and import siblings by name; tests add all three folders to `sys.path` (`from tools.build import x` also works as a namespace package). `framework/templates/` holds the `glasnost new` templates. `tests/test_layout.py` rejects loose scripts in `tools/` and any old `tools/<script>.py` path.
 
-**Templates and the first-game guide.** `framework/templates/ecs-welcome` ships `assets/` (`assets.json`, `palette.json`, `src/{sprites,tiles}.png`, `src/level.tmx`, committed `assets/generated/`); `render_project` copies `templates/<t>/assets/**` byte for byte, and `minimal` has no ECS, tilemap or assets. Regenerate a template's `assets/generated/` with `tools/build/import_assets.py` (`convert()`/`check()` take an assets dir; the CLI only takes `examples/<name>`). Nothing checks the carry of framework calls by default: `common.inc` of the template, `docs/guide/first-game/step2|3` and `examples/nave` define `GAME_CHECK_OK` (off, `GAME_DEBUG_CHECKS = 0`, zero cycles) and only the tilemap render call uses it; the docs tell the reader to set `GAME_DEBUG_CHECKS = 1` and place the macro after the calls to guard. `_game_expect_ok` no longer exists. `examples/nave` must equal the overlay of `docs/guide/first-game/step1..3` plus the assets `new` brings (`ExampleMatchesGuide`); step1 only carries `level.tmx`.
+**Templates and the first-game guide.** `framework/templates/ecs-welcome` ships `assets/` (`assets.json`, `palette.json`, `src/{sprites,tiles}.png`, `src/level.tmx`, committed `assets/generated/`); `render_project` copies `templates/<t>/assets/**` byte for byte, and `minimal` has no ECS, tilemap or assets. Regenerate a template's `assets/generated/` with `tools/build/import_assets.py` (`convert()`/`check()` take an assets dir; the CLI only takes `examples/<name>`). Nothing checks the carry of framework calls by default: `common.inc` of the template, `docs/guide/first-game/step2|3` and `examples/nave` define `GAME_CHECK_OK` (off, `GAME_DEBUG_CHECKS = 0`, zero cycles) and only the tilemap render call uses it; the docs tell the reader to set `GAME_DEBUG_CHECKS = 1` and place the macro after the calls to guard. `examples/nave` must equal the overlay of `docs/guide/first-game/step1..3` plus the assets `new` brings (`ExampleMatchesGuide`); step1 only carries `level.tmx`.
 
 ## Conventions
 
