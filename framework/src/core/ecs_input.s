@@ -38,12 +38,12 @@ _fwk_ecs_input_callback:
     bit 0, a
     jr z, _fwk_ecs_input_right
     ld ECS_E_MOTION_VELOCITY_X(iy), #-FWK_ECS_INPUT_SPEED
-    jr _fwk_ecs_input_jump
+    jr _fwk_ecs_input_vertical
 _fwk_ecs_input_right:
     bit 1, a
     jr z, _fwk_ecs_input_stop
     ld ECS_E_MOTION_VELOCITY_X(iy), #FWK_ECS_INPUT_SPEED
-    jr _fwk_ecs_input_jump
+    jr _fwk_ecs_input_vertical
 _fwk_ecs_input_stop:
     ld ECS_E_MOTION_VELOCITY_X(iy), #0
 

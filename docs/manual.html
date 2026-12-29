@@ -192,7 +192,7 @@ python3 tools/build/build_examples.py ecsanimation text</code></pre>
       <li>Ejecute <code>make test</code> para construir los programas y el DSK común.</li>
       <li>Inserte <code>build/tests/GlasnostFWK-tests.dsk</code> o el CDT específico en el CPC/emulador.</li>
       <li>En DSK ejecute <code>CAT</code> y cargue el binario cuyo nombre coincide con el ejemplo; por ejemplo, <code>RUN"NAVE"</code>, <code>RUN"TILEREND"</code>, <code>RUN"SPRITECL"</code> o <code>RUN"PLATGAME"</code>. Los nombres de más de ocho caracteres se ajustan a AMSDOS: <code>resources128</code> es <code>RESOURCE.BIN</code>, <code>tilerender</code> es <code>TILEREND.BIN</code>, <code>spriteclip</code> es <code>SPRITECL.BIN</code>, <code>spritemask</code> es <code>SPRITEMA.BIN</code>. El ejemplo <code>platformer</code> declara el nombre <code>PLATGAME</code> en su manifiesto.</li>
-      <li>Para <code>nave</code>, use los cursores para mover la nave. <code>tilecoll</code>, <code>tilerender</code>, <code>spriteclip</code>, <code>spritemask</code> no necesitan entrada: muestran automáticamente su resultado.</li>
+      <li>Para <code>nave</code>, use los cursores o el joystick 0 para mover la nave. <code>tilecoll</code>, <code>tilerender</code>, <code>spriteclip</code>, <code>spritemask</code> no necesitan entrada: muestran automáticamente su resultado.</li>
     </ol>
     <div class="box">Los smoke automáticos no se limitan a comprobar que el emulador sigue abierto: leen RAM, memoria de vídeo, teclado y, en audio, registros PSG.</div>
   </section>
@@ -445,7 +445,7 @@ FWK_ECS_RENDER_SCENE escena, managers, 1, trabajo, 8, pools, 1
     .db 0</code></pre>
       <ul>
         <li><code>fwk_input_init</code>: borra el estado.</li>
-        <li><code>fwk_input_set_bindings</code>: <code>HL=tabla</code>. La tabla debe persistir y termina con máscara cero.</li>
+        <li><code>fwk_input_set_bindings</code>: <code>HL=tabla</code>. La tabla debe persistir y termina con máscara cero. Varias entradas pueden compartir máscara: así responde una misma acción al teclado y al joystick 0 (<code>Joy0_Left</code>, <code>Joy0_Right</code>, <code>Joy0_Up</code>, <code>Joy0_Down</code>, <code>Joy0_Fire1</code>...), como hacen la plantilla de <code>glasnost new</code> y <code>nave</code>.</li>
         <li><code>fwk_input_update</code>: actualiza <code>fwk_input_held</code>, <code>fwk_input_pressed</code>, <code>fwk_input_released</code> y <code>fwk_input_repeat</code>. Altera <code>AF,BC,DE,HL,IY</code>.</li>
         <li><code>fwk_input_set_repeat</code>: <code>B=retardo</code>, <code>C=intervalo</code>, ambos 1..255 en llamadas a <code>fwk_input_update</code>. Por defecto 15 y 4. Altera <code>A</code>.</li>
       </ul>
@@ -699,7 +699,7 @@ python3 tools/build/gen_resources.py framework/manifests/resources128.json --out
         <tr data-example="window"><td><code>window</code></td><td>Validación, captura, caja, texto, restauración y reapertura.</td><td>BIN, DSK común, CDT</td></tr>
         <tr data-example="tilemask"><td><code>tilemask</code></td><td>Render de tilemap con composición enmascarada por tile.</td><td>BIN, DSK común, CDT</td></tr>
         <tr data-example="platformer"><td><code>platformer</code></td><td>Plataformas en ECS: jugador, cuatro monedas, tres enemigos, puerta, vidas, HUD y parpadeo al perder una vida, un manager con cadencia por entidad, el renderer selectivo y dos niveles.</td><td>BIN, DSK común, CDT</td></tr>
-        <tr data-example="nave"><td><code>nave</code></td><td>El juego terminado de la guía <a href="guide/first-game.md">Tu primer juego</a>: una nave que se mueve con el cursor y tres drones que patrullan, con sprites convertidos desde un PNG (<code>assets/</code>), animación de dos fotogramas, colisión con contador de golpes y texto. Es la copia acumulada de <code>docs/guide/first-game/step1..3</code> y un test comprueba que coincide.</td><td>BIN, DSK común, CDT</td></tr>
+        <tr data-example="nave"><td><code>nave</code></td><td>El juego terminado de la guía <a href="guide/first-game.md">Tu primer juego</a>: una nave que se mueve con el cursor o el joystick 0 y tres drones que patrullan, con sprites convertidos desde un PNG (<code>assets/</code>), animación de dos fotogramas, colisión con contador de golpes y texto. Es la copia acumulada de <code>docs/guide/first-game/step1..3</code> y un test comprueba que coincide.</td><td>BIN, DSK común, CDT</td></tr>
         <span data-module="extensions/tilemap_dirty.s"></span>
         <span data-module="extensions/tilemap_render_masked.s"></span>
         <span data-module="video/transparency.s"></span>

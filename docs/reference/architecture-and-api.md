@@ -60,7 +60,8 @@ especiales, pero no instala capacidades del proyecto.
 ### Entrada
 
 - `fwk_input_set_bindings`: `HL` apunta a entradas `.dw key,.db mask`, con
-  máscara cero como terminador. La tabla debe persistir.
+  máscara cero como terminador. La tabla debe persistir. Varias entradas pueden
+  compartir máscara, por ejemplo `Key_CursorLeft` y `Joy0_Left`.
 - `fwk_input_update`: altera `AF,BC,DE,HL,IY`; consume el buffer que la IRQ
   escanea. Actualiza tres bytes públicos: `fwk_input_held`,
   `fwk_input_pressed`, `fwk_input_released`.

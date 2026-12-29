@@ -35,7 +35,7 @@ compilado. `glasnost build` deja en `build/nave/` los ficheros `nave.bin`,
 instalado; si no, `glasnost run -- --print-path` te dice dónde está la imagen
 para abrirla con el tuyo (en un CPC real o emulado: `RUN"NAVE`).
 
-Verás una nave que se mueve con las flechas del cursor y tres drones que
+Verás una nave que se mueve con las flechas del cursor o con el joystick 0 y tres drones que
 patrullan, sobre un fondo de plataformas. Tu código es `main.s` y `common.inc`; léelos, están comentados. Todo
 lo demás lo gestiona glasnost: no edites `generated/` (lo regenera `glasnost
 config`; se versiona en Git, así que tras un `config` aparecerá modificado y es normal) ni `glasnost.manifest.json` más allá de lo que se indica abajo.

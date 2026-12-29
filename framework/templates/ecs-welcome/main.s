@@ -1,6 +1,6 @@
 .module game_main
 ;; Welcome project on GlasnostFWK ECS 2.0: a ship you move with the cursor keys
-;; and three drones that patrol. It shows the pieces every game uses: a manager
+;; or joystick 0, and three drones that patrol. It shows the pieces every game uses: a manager
 ;; with its entities, the input, behavior and motion systems, a selective
 ;; renderer with background pools, and text. Replace it with your own game.
 ;;
@@ -18,7 +18,7 @@ game_player::  .dw 0              ; address of the player entity
 
 ;; ---- Texts ----
 _game_str_welcome: .asciz "WELCOME TO"
-_game_str_help:    .asciz "CURSOR KEYS MOVE"
+_game_str_help:    .asciz "CURSORS/JOYSTICK"
 
 ;; ---- Sprites and palette come from assets/generated/assets.s (assets/assets.json). ----
 
@@ -45,7 +45,7 @@ _game_managers: .dw game_manager
 _game_work:     .ds 8 * GAME_CAP
 FWK_ECS_RENDER_SCENE game_scene, _game_managers, 1, _game_work, GAME_CAP, _game_pools, 1
 
-;; ---- Keyboard: (key, action bit) pairs ended by a zero action ----
+;; ---- Keyboard and joystick 0: (key, action bit) pairs ended by a zero action ----
 game_bindings:
     .dw Key_CursorLeft
     .db GAME_INPUT_LEFT
@@ -54,6 +54,14 @@ game_bindings:
     .dw Key_CursorUp
     .db GAME_INPUT_UP
     .dw Key_CursorDown
+    .db GAME_INPUT_DOWN
+    .dw Joy0_Left
+    .db GAME_INPUT_LEFT
+    .dw Joy0_Right
+    .db GAME_INPUT_RIGHT
+    .dw Joy0_Up
+    .db GAME_INPUT_UP
+    .dw Joy0_Down
     .db GAME_INPUT_DOWN
     .dw 0
     .db 0
@@ -252,7 +260,7 @@ _main::
     ld hl, #game_title              ; HL = titulo (de common.inc)
     call _game_text                 ; dibuja el titulo
     ld b, #GAME_TEXT_Y_HELP         ; B = scanline de la ayuda
-    ld hl, #_game_str_help          ; HL = "CURSOR KEYS MOVE"
+    ld hl, #_game_str_help          ; HL = "CURSORS/JOYSTICK"
     call _game_text                 ; dibuja la ayuda
 
     ld ix, #game_manager            ; IX = manager ECS
