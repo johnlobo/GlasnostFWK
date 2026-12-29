@@ -173,8 +173,8 @@ def hold_cursor_right(frames: int) -> None:
     hold_keys(row0=0xFD, frames=frames)
 
 
-def set_keys(*, row0: int = 0xFF, row1: int = 0xFF) -> None:
-    values = [row0, row1] + [0xFF] * 14
+def set_keys(*, row0: int = 0xFF, row1: int = 0xFF, row9: int = 0xFF) -> None:
+    values = [row0, row1] + [0xFF] * 7 + [row9] + [0xFF] * 6
     marker = f"GLASNOST_KEYS_SET_{time.monotonic_ns()}"
     post_text(
         "/api/script?lang=lua",
@@ -193,11 +193,12 @@ def hold_keys_until(
     *,
     row0: int = 0xFF,
     row1: int = 0xFF,
+    row9: int = 0xFF,
     timeout: float,
     label: str,
 ) -> None:
     """Hold a matrix state until observable game state reaches a target."""
-    set_keys(row0=row0, row1=row1)
+    set_keys(row0=row0, row1=row1, row9=row9)
     try:
         wait_for(predicate, timeout, label)
     finally:

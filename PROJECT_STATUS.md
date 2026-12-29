@@ -1,6 +1,6 @@
 # Estado operativo del proyecto
 
-Actualizado: 2026-11-21 UTC. Este documento contiene el estado vigente y los
+Actualizado: 2026-12-29 UTC. Este documento contiene el estado vigente y los
 próximos pasos. El [historial por fases](docs/design/project-history.md) conserva
 las decisiones, mediciones y validaciones antiguas sin reescribirlas. Una casilla
 abierta en ese historial no implica una tarea pendiente hoy.
@@ -110,6 +110,11 @@ abierta en ese historial no implica una tarea pendiente hoy.
   frame; antes llamaba a `cpct_waitVSYNC` y volvía varias veces durante el pulso.
   `uiinput` lo usa en un bucle corto y su smoke en BluePixel comprueba los
   intervalos de repetición [15, 4, ...]; con la versión anterior daba [5, 1, 1, 2, ...].
+- La plantilla `ecs-welcome`, los pasos 2 y 3 de la guía y `nave` se mueven también
+  con el joystick 0. `fwk_ecs_system_input` ya atiende el eje vertical cuando hay
+  izquierda o derecha pulsada (perfil de cuatro direcciones): antes se lo saltaba y la
+  diagonal no subía, o la nave seguía subiendo al soltar arriba. Comprobado en
+  BluePixel; el smoke de `nave` prueba los cuatro límites con joystick.
 - `vertical`, su smoke y su guía específica se han eliminado. Su cobertura de
   recogida/victoria no se atribuye a otros programas.
 - `tools/build/program_catalog.py` alimenta Makefile, CLI, CI, DSK y paquete;

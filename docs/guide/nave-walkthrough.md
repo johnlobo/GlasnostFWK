@@ -135,7 +135,7 @@ Arranca en 1 para que el primer `HITS: 00` se dibuje.
 <!-- codigo: main.s -->
 ```asm
 _game_str_welcome: .asciz "WELCOME TO"
-_game_str_help:    .asciz "CURSOR KEYS MOVE"
+_game_str_help:    .asciz "CURSORS/JOYSTICK"
 _game_str_hits:    .asciz "HITS: 00"      ; the two digits are patched in place
 ```
 
@@ -199,7 +199,7 @@ búferes de 32 bytes (4 x 8: el tamaño del sprite; cada uno con un byte de «en
 trabajo del renderizador (`_game_work`, 8 bytes por entidad), la capacidad (`GAME_CAP`) y la
 tabla de pools (`_game_pools`, con 1).
 
-### Teclado
+### Teclado y joystick
 
 <!-- codigo: main.s -->
 ```asm
@@ -212,11 +212,21 @@ game_bindings:
     .db GAME_INPUT_UP
     .dw Key_CursorDown
     .db GAME_INPUT_DOWN
+    .dw Joy0_Left
+    .db GAME_INPUT_LEFT
+    .dw Joy0_Right
+    .db GAME_INPUT_RIGHT
+    .dw Joy0_Up
+    .db GAME_INPUT_UP
+    .dw Joy0_Down
+    .db GAME_INPUT_DOWN
     .dw 0
     .db 0
 ```
 
-Una tabla de pares (tecla, bit de acción), que termina con una acción 0 (el bucle de
+Una tabla de pares (tecla, bit de acción). El CPC lee el joystick 0 como una fila más del
+teclado, así que sus direcciones (`Joy0_*`) van en la misma tabla y con los mismos bits: el
+resto del juego no distingue de dónde viene la acción. La tabla termina con una acción 0 (el bucle de
 `fwk_input_update` se para al ver una acción de valor 0). Cuando se pulsa una tecla,
 `fwk_input_update` pone su bit en `fwk_input_held`. Los bits son estos, de `common.inc`:
 

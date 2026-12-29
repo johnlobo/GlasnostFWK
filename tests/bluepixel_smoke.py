@@ -60,6 +60,11 @@ def run_once(binary: Path, rom_dir: Path, disk: Path, symbols: Path):
         boundary(1, 0xFE, 4, 0, 450)
         boundary(0, 0xFE, 5, 44, 450)
         boundary(0, 0xFB, 5, 192, 450)
+        # Joystick 0 is matrix row 9: up, down, left and right are bits 0 to 3.
+        boundary(9, 0xF7, 4, 76, 450)
+        boundary(9, 0xFB, 4, 0, 450)
+        boundary(9, 0xFE, 5, 44, 450)
+        boundary(9, 0xFD, 5, 192, 450)
         hud = b"".join(emu.read(0xC000 + (y & 7) * 0x800 + (y >> 3) * 80 + 60, 16) for y in range(4, 13))
         require(any(hud), "El HUD está vacío")
         require(emu.read("game_status") == b"\x5a", "El juego deja de estar activo")

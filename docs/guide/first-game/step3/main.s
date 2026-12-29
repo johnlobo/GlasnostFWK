@@ -1,6 +1,6 @@
 .module game_main
 ;; Welcome project on GlasnostFWK ECS 2.0: a ship you move with the cursor keys
-;; and three drones that patrol. It shows the pieces every game uses: a manager
+;; or joystick 0, and three drones that patrol. It shows the pieces every game uses: a manager
 ;; with its entities, the input, behavior and motion systems, a selective
 ;; renderer with background pools, and text. Replace it with your own game.
 ;;
@@ -20,7 +20,7 @@ _game_hud_dirty: .db 1            ; the score must be redrawn
 
 ;; ---- Texts ----
 _game_str_welcome: .asciz "WELCOME TO"
-_game_str_help:    .asciz "CURSOR KEYS MOVE"
+_game_str_help:    .asciz "CURSORS/JOYSTICK"
 _game_str_hits:    .asciz "HITS: 00"      ; the two digits are patched in place
 
 ;; ---- Sprites come from assets/generated/assets.s (PNG -> Mode 0 bytes). ----
@@ -51,7 +51,7 @@ _game_managers: .dw game_manager
 _game_work:     .ds 8 * GAME_CAP
 FWK_ECS_RENDER_SCENE game_scene, _game_managers, 1, _game_work, GAME_CAP, _game_pools, 1
 
-;; ---- Keyboard: (key, action bit) pairs ended by a zero key ----
+;; ---- Keyboard and joystick 0: (key, action bit) pairs ended by a zero key ----
 game_bindings:
     .dw Key_CursorLeft
     .db GAME_INPUT_LEFT
@@ -60,6 +60,14 @@ game_bindings:
     .dw Key_CursorUp
     .db GAME_INPUT_UP
     .dw Key_CursorDown
+    .db GAME_INPUT_DOWN
+    .dw Joy0_Left
+    .db GAME_INPUT_LEFT
+    .dw Joy0_Right
+    .db GAME_INPUT_RIGHT
+    .dw Joy0_Up
+    .db GAME_INPUT_UP
+    .dw Joy0_Down
     .db GAME_INPUT_DOWN
     .dw 0
     .db 0

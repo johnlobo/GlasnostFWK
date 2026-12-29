@@ -131,6 +131,14 @@ class ECSManagerTests(unittest.TestCase):
         )
         self.assertNotIn("FWK_PLATFORM_AIRBORNE_BIT", code)
 
+    def test_input_horizontal_actions_do_not_skip_the_vertical_ones(self):
+        # Regression: LEFT and RIGHT jumped over the vertical block, so a diagonal only moved
+        # sideways and releasing UP with RIGHT held left the entity climbing on its own.
+        code = (ROOT / "framework/src/core/ecs_input.s").read_text()
+        horizontal = code.split("_fwk_ecs_input_callback:", 1)[1].split("_fwk_ecs_input_stop:", 1)[0]
+        self.assertEqual(horizontal.count("jr _fwk_ecs_input_vertical"), 2)
+        self.assertNotIn("_fwk_ecs_input_jump", horizontal)
+
     def test_platformer_enemy_turns_come_from_the_cadence_bytes(self):
         # The horizontal and the right vertical enemy alternate iterations through
         # their cadence byte, the left vertical one runs every iteration, and

@@ -12,7 +12,9 @@ resolves, runs it, and checks through RAM (symbols from the project's .noi):
   2. holding CURSOR RIGHT moves the player right until it stops at GAME_X_MAX;
   3. holding CURSOR LEFT stops at 0 (the u8 wrap never shows);
   4. UP stops at GAME_Y_MIN and DOWN at GAME_Y_MAX;
-  5. the imported background map is drawn (the ground row fills the last scanline).
+  5. joystick 0 (matrix row 9) reaches the same four limits, and a diagonal moves both axes and
+     stops moving vertically when only the horizontal direction stays held;
+  6. the imported background map is drawn (the ground row fills the last scanline).
 """
 
 from __future__ import annotations
@@ -102,9 +104,9 @@ def main() -> int:
 
             held = emu.symbol(noi, "fwk_input_held")
 
-            def hold_until(row0: int, row1: int, done, label: str) -> None:
+            def hold_until(row0: int, row1: int, done, label: str, row9: int = 0xFF) -> None:
                 try:
-                    emu.hold_keys_until(done, row0=row0, row1=row1, timeout=15, label=label)
+                    emu.hold_keys_until(done, row0=row0, row1=row1, row9=row9, timeout=15, label=label)
                 except RuntimeError as error:
                     raise RuntimeError(f"{error} (player {entity(0)}, held actions 0x{emu.ram(held, 1)[0]:02X})") from error
 
@@ -126,6 +128,28 @@ def main() -> int:
             time.sleep(0.3)
             if entity(0)[1] != Y_MAX:
                 raise RuntimeError(f"player passed the bottom limit: y={entity(0)[1]}")
+
+            # Joystick 0 is matrix row 9: up, down, left and right are bits 0 to 3 (0 = pressed).
+            up, down, left, right = 0xFE, 0xFD, 0xFB, 0xF7
+            for row9, axis, limit, name in ((right, 0, X_MAX, "right"), (left, 0, 0, "left"),
+                                            (up, 1, Y_MIN, "top"), (down, 1, Y_MAX, "bottom")):
+                hold_until(0xFF, 0xFF, lambda: entity(0)[axis] == limit, f"joystick: {name} limit", row9)
+                time.sleep(0.3)
+                if entity(0)[axis] != limit:
+                    raise RuntimeError(f"joystick: player passed the {name} limit: {entity(0)}")
+            # From the bottom left corner: both axes move together...
+            hold_until(0xFF, 0xFF, lambda: entity(0) == (X_MAX, Y_MIN), "joystick: up-right corner", up & right)
+            # ...and releasing one direction stops that axis while the other one stays held.
+            hold_until(0xFF, 0xFF, lambda: entity(0)[1] == Y_MAX, "joystick: back to the bottom", down)
+            emu.set_keys(row9=up)
+            emu.set_keys(row9=up & left)
+            emu.set_keys(row9=left)
+            settled = entity(0)[1]
+            time.sleep(0.3)
+            moved = entity(0)[1]
+            emu.set_keys()
+            if settled == Y_MIN or moved != settled:
+                raise RuntimeError(f"joystick: still moving up with only left held: y {settled} -> {moved}")
             print(f"PASS project smoke ({args.model}{', extended memory' if args.extended_memory else ''})")
             return 0
         finally:

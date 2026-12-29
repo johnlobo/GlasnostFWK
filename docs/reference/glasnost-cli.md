@@ -249,7 +249,7 @@ añade, en tres pasos con el juego compilando en cada uno, un mapa propio
 (PNG y TMX importados), animación y colisiones con marcador. Un test aplica los pasos y los compila.
 
 **Qué crea `new`** (plantilla `ecs-welcome`: una nave que se mueve con el
-cursor y tres drones que patrullan, sobre un fondo de mapa, con el ECS del
+cursor o el joystick 0 y tres drones que patrullan, sobre un fondo de mapa, con el ECS del
 framework):
 `main.s` y `common.inc` (tu código, con la convención de `common.inc`),
 `assets/` (sprites y tileset en PNG, mapa en TMX comprimido con ZX7B y
